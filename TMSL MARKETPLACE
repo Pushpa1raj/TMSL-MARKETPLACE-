@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMSL Student Marketplace</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Load Lucide icons -->
+    <script type="module" src="https://unpkg.com/lucide-icons@latest/dist/lucide.min.js"></script>
+    <script src="https://unpkg.com/lucide-icons"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Page transition placeholder */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900 antialiased">
+
+    <!-- Global App Container -->
+    <div class="min-h-screen flex flex-col">
+
+        <!-- Header -->
+        <header class="bg-white shadow-md sticky top-0 z-50">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <!-- Logo/Title -->
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-lucide="store" class="h-8 w-8 text-indigo-600"></i>
+                        <span class="ml-2 text-2xl font-bold text-gray-900">TMSL Marketplace</span>
+                    </div>
+                    
+                    <!-- Navigation Links -->
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                        <button data-page="home" class="nav-link inline-flex items-center px-1 pt-1 border-b-2 border-indigo-500 text-sm font-medium text-gray-900">
+                            Home
+                        </button>
+                        <button data-page="list-item" class="nav-link inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700">
+                            Sell / Exchange
+                        </button>
+                        <button data-page="admin" class="nav-link inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700">
+                            Admin
+                        </button>
+                    </div>
+                    
+                    <!-- User ID Display -->
+                    <div class="flex items-center">
+                         <span class="text-xs text-gray-500 mr-2">Your ID:</span>
+                         <span id="user-id-display" class="text-xs font-mono text-gray-700 bg-gray-200 px-2 py-1 rounded">Loading...</span>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <div class="-mr-2 flex items-center sm:hidden">
+                        <button id="mobile-menu-button" type="button" class="bg-white inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500" aria-controls="mobile-menu" aria-expanded="false">
+                            <span class="sr-only">Open main menu</span>
+                            <i data-lucide="menu" class="block h-6 w-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Mobile menu, show/hide based on menu state. -->
+            <div class="sm:hidden hidden" id="mobile-menu">
+                <div class="pt-2 pb-3 space-y-1">
+                    <button data-page="home" class="mobile-nav-link block pl-3 pr-4 py-2 border-l-4 border-indigo-500 text-base font-medium text-indigo-700 bg-indigo-50">Home</button>
+                    <button data-page="list-item" class="mobile-nav-link block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800">Sell / Exchange</button>
+                    <button data-page="admin" class="mobile-nav-link block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800">Admin</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow">
+
+            <!-- Page: Home / Search -->
+            <div id="page-home" class="page active max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                <!-- Search and Filters -->
+                <div class="bg-white p-4 rounded-lg shadow-sm mb-6">
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="relative flex-grow">
+                            <input type="text" id="search-input" placeholder="Search by keyword (e.g., 'textbook', 'chair', 'java')..." class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i data-lucide="search" class="h-5 w-5 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <select id="filter-type" class="rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent py-3 px-4">
+                            <option value="all">All Types</option>
+                            <option value="sale">For Sale</option>
+                            <option value="exchange">For Exchange</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Product items will be injected here by JavaScript -->
+                </div>
+                <div id="no-results" class="hidden text-center text-gray-500 mt-10">
+                    <i data-lucide="database-zap" class="h-12 w-12 mx-auto mb-4"></i>
+                    <h3 class="text-xl font-medium">No Products Found</h3>
+                    <p class="mt-1">Try adjusting your search or filters. Or, be the first to list an item!</p>
+                </div>
+                <div id="loading-spinner" class="flex justify-center items-center mt-10">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                </div>
+            </div>
+
+            <!-- Page: List an Item -->
+            <div id="page-list-item" class="page max-w-3xl mx-auto py-6 sm:px-6 lg:px-8">
+                <form id="list-item-form" class="bg-white p-6 sm:p-8 rounded-lg shadow-md space-y-6">
+                    <h2 class="text-2xl font-bold text-gray-900">List Your Item</h2>
+                    
+                    <!-- Item Title -->
+                    <div>
+                        <label for="item-title" class="block text-sm font-medium text-gray-700">Item Title</label>
+                        <input type="text" id="item-title" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <!-- Item Description -->
+                    <div>
+                        <label for="item-description" class="block text-sm font-medium text-gray-700">Description</label>
+                        <textarea id="item-description" rows="4" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                    </div>
+
+                    <!-- Image URL -->
+                    <div>
+                        <label for="item-image" class="block text-sm font-medium text-gray-700">Image URL</label>
+                        <input type="url" id="item-image" placeholder="https://placehold.co/600x400..." class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <p class="mt-1 text-xs text-gray-500">Use a placeholder (e.g., https://placehold.co/600x400) or a direct image link.</p>
+                    </div>
+
+                    <!-- Type and Price -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="item-type" class="block text-sm font-medium text-gray-700">Listing Type</label>
+                            <select id="item-type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-lg">
+                                <option value="sale">For Sale</option>
+                                <option value="exchange">For Exchange</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="item-price" class="block text-sm font-medium text-gray-700">Price ($)</label>
+                            <input type="number" id="item-price" step="0.01" min="0" placeholder="0.00" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <p id="price-note" class="mt-1 text-xs text-gray-500">Set to 0 if for exchange or free.</p>
+                        </div>
+                    </div>
+
+                    <!-- Keywords -->
+                    <div>
+                        <label for="item-keywords" class="block text-sm font-medium text-gray-700">Keywords</label>
+                        <input type="text" id="item-keywords" placeholder="textbook, furniture, electronics..." class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <p class="mt-1 text-xs text-gray-500">Separate keywords with a comma (,)</p>
+                        <div class="mt-2 text-xs text-gray-600">
+                            <strong>Admin-Approved Keywords:</strong>
+                            <span id="approved-keywords-list" class="text-indigo-700">Loading...</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-right">
+                        <button type="submit" id="submit-listing-btn" class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            List Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Page: Admin -->
+            <div id="page-admin" class="page max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Admin Controls -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-lg shadow-md space-y-6 h-fit">
+                        <h2 class="text-2xl font-bold text-gray-900">Admin Controls</h2>
+                        
+                        <!-- Manage Keywords -->
+                        <div>
+                            <label for="admin-keywords" class="block text-sm font-medium text-gray-700">Manage Approved Keywords</label>
+                            <textarea id="admin-keywords" rows="4" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="textbook, furniture, electronics..."></textarea>
+                            <p class="mt-1 text-xs text-gray-500">Comma-separated list of keywords.</p>
+                        </div>
+
+                        <!-- Manage Price Guidelines -->
+                        <div>
+                            <label for="admin-price-guidelines" class="block text-sm font-medium text-gray-700">Price Guidelines</label>
+                            <textarea id="admin-price-guidelines" rows="3" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., 'Be reasonable!'"></textarea>
+                        </div>
+                        
+                        <!-- Save Button -->
+                        <div class="text-right">
+                            <button id="save-admin-settings" class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                Save Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Manage Listings -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Manage All Listings</h2>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lister ID</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                    </tr>
+                                <thead>
+                                <tbody id="admin-listings-table" class="bg-white divide-y divide-gray-200">
+                                    <!-- Admin listing rows will be injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="admin-no-listings" class="hidden text-center text-gray-500 py-10">
+                            <p>No listings to manage yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Payment Modal (Simulated) -->
+    <div id="payment-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 sm:p-8 space-y-6 transform transition-all scale-95 opacity-0" id="payment-modal-content">
+            <div class="flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-gray-900">Simulated Payment</h3>
+                <button id="close-payment-modal" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="h-6 w-6"></i>
+                </button>
+            </div>
+            
+            <p class="text-sm text-gray-600">This is a <strong class="font-medium text-gray-800">demo payment gateway</strong>. No real transaction will occur. Do not enter real credit card information.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label for="card-name" class="block text-sm font-medium text-gray-700">Name on Card</label>
+                    <input type="text" id="card-name" value="TMSL Student" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label for="card-number" class="block text-sm font-medium text-gray-700">Card Number</label>
+                    <input type="text" id="card-number" value="4242 4242 4242 4242" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="card-expiry" class="block text-sm font-medium text-gray-700">Expiry (MM/YY)</label>
+                        <input type="text" id="card-expiry" value="12/28" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="card-cvc" class="block text-sm font-medium text-gray-700">CVC</label>
+                        <input type="text" id="card-cvc" value="123" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                </div>
+            </div>
+
+            <button id="submit-payment-btn" class="w-full inline-flex justify-center py-3 px-6 border border-transparent shadow-sm text-base font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Pay (Simulated)
+            </button>
+        </div>
+    </div>
+
+    <!-- Global Message/Alert -->
+    <div id="global-message" class="fixed bottom-5 right-5 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ease-in-out">
+        <span id="global-message-text"></span>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Firebase Config
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            setDoc, 
+            addDoc, 
+            deleteDoc, 
+            onSnapshot, 
+            collection,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize Firebase
+        let app, auth, db;
+        let currentUserId = null;
+        let allProducts = []; // Local cache of all products
+        let adminSettings = {}; // Local cache of admin settings
+        
+        // Firestore Collection References
+        let productsCollectionRef;
+        let adminSettingsDocRef;
+
+        // --- UTILITY FUNCTIONS ---
+        
+        /**
+         * Shows a global message toast.
+         * @param {string} message - The text to display.
+         * @param {boolean} [isError=false] - Whether this is an error message.
+         */
+        function showGlobalMessage(message, isError = false) {
+            const messageEl = document.getElementById('global-message');
+            const messageTextEl = document.getElementById('global-message-text');
+            
+            messageTextEl.textContent = message;
+            messageEl.classList.remove(isError ? 'bg-green-500' : 'bg-red-500', 'translate-x-full');
+            messageEl.classList.add(isError ? 'bg-red-500' : 'bg-green-500', 'translate-x-0');
+
+            setTimeout(() => {
+                messageEl.classList.remove('translate-x-0');
+                messageEl.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        /**
+         * Handles page navigation.
+         * @param {string} pageId - The ID of the page to show (e.g., 'home').
+         */
+        function navigateTo(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            // Show the target page
+            document.getElementById(`page-${pageId}`).classList.add('active');
+
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('border-indigo-500', 'text-gray-900');
+                link.classList.add('border-transparent', 'text-gray-500', 'hover:border-gray-300', 'hover:text-gray-700');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('border-indigo-500', 'text-gray-900');
+                    link.classList.remove('border-transparent', 'text-gray-500', 'hover:border-gray-300', 'hover:text-gray-700');
+                }
+            });
+
+            // Update mobile nav link
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.classList.remove('border-indigo-500', 'text-indigo-700', 'bg-indigo-50');
+                link.classList.add('border-transparent', 'text-gray-600', 'hover:bg-gray-50', 'hover:border-gray-300', 'hover:text-gray-800');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('border-indigo-500', 'text-indigo-700', 'bg-indigo-50');
+                    link.classList.remove('border-transparent', 'text-gray-600', 'hover:bg-gray-50', 'hover:border-gray-300', 'hover:text-gray-800');
+                }
+            });
+            // Close mobile menu on navigation
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // --- RENDER FUNCTIONS ---
+        
+        /**
+         * Renders the product grid on the home page.
+         * @param {Array<object>} products - Array of product objects to render.
+         */
+        function renderProductGrid(products) {
+            const grid = document.getElementById('product-grid');
+            const noResultsEl = document.getElementById('no-results');
+            const loadingEl = document.getElementById('loading-spinner');
+            
+            loadingEl.classList.add('hidden');
+            grid.innerHTML = ''; // Clear existing items
+
+            if (products.length === 0) {
+                noResultsEl.classList.remove('hidden');
+                return;
+            }
+            noResultsEl.classList.add('hidden');
+
+            products.forEach(product => {
+                const isSale = product.type === 'sale';
+                const price = isSale ? `$${parseFloat(product.price).toFixed(2)}` : 'For Exchange';
+                const tagColor = isSale ? 'bg-indigo-100 text-indigo-800' : 'bg-green-100 text-green-800';
+                
+                // Use placeholder if image URL is invalid or missing
+                const imageUrl = product.imageUrl || `https://placehold.co/600x400/e2e8f0/64748b?text=${encodeURIComponent(product.title)}`;
+
+                const card = `
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl">
+                        <img src="${imageUrl}" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/64748b?text=Image+Error';" 
+                             alt="${product.title}" 
+                             class="h-56 w-full object-cover">
+                        <div class="p-5 flex flex-col flex-grow">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-semibold ${tagColor} px-3 py-1 rounded-full">${isSale ? 'For Sale' : 'For Exchange'}</span>
+                                <span class="text-xl font-bold text-gray-900">${price}</span>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2 truncate">${product.title}</h3>
+                            <p class="text-sm text-gray-600 mb-4 flex-grow">${product.description.substring(0, 100)}${product.description.length > 100 ? '...' : ''}</p>
+                            <div class="mb-4">
+                                ${product.keywords.map(kw => `<span class="inline-block bg-gray-200 rounded-full px-3 py-1 text-xs font-medium text-gray-700 mr-2 mb-2">${kw}</span>`).join('')}
+                            </div>
+                            <button data-product-id="${product.id}" class="buy-now-btn mt-auto w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white ${isSale ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-green-600 hover:bg-green-700'} focus:outline-none focus:ring-2 focus:ring-offset-2 ${isSale ? 'focus:ring-indigo-500' : 'focus:ring-green-500'}">
+                                ${isSale ? 'Buy Now (Simulated)' : 'Message to Exchange'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+
+            // Add event listeners to new "Buy Now" buttons
+            document.querySelectorAll('.buy-now-btn').forEach(btn => {
+                if (btn.textContent.includes('Buy Now')) {
+                    btn.addEventListener('click', openPaymentModal);
+                } else {
+                    btn.addEventListener('click', () => {
+                        showGlobalMessage('Messaging feature coming soon!');
+                    });
+                }
+            });
+        }
+        
+        /**
+         * Renders the table of listings in the admin panel.
+         * @param {Array<object>} products - Array of all product objects.
+         */
+        function renderAdminTable(products) {
+            const tableBody = document.getElementById('admin-listings-table');
+            const noListingsEl = document.getElementById('admin-no-listings');
+            tableBody.innerHTML = '';
+            
+            if (products.length === 0) {
+                noListingsEl.classList.remove('hidden');
+                return;
+            }
+            noListingsEl.classList.add('hidden');
+
+            products.forEach(product => {
+                const row = `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${product.title}</div>
+                            <div class="text-sm text-gray-500">${product.type}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900 font-mono text-xs">${product.listerId}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            $${parseFloat(product.price).toFixed(2)}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button data-id="${product.id}" class="admin-delete-btn text-red-600 hover:text-red-900">
+                                <i data-lucide="trash-2" class="h-5 w-5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.admin-delete-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    if (confirm('Are you sure you want to delete this listing?')) {
+                        try {
+                            await deleteDoc(doc(productsCollectionRef, id));
+                            showGlobalMessage('Listing deleted successfully.');
+                            // UI will update automatically via onSnapshot
+                        } catch (error) {
+                            console.error("Error deleting document: ", error);
+                            showGlobalMessage('Error deleting listing.', true);
+                        }
+                    }
+                });
+            });
+            lucide.createIcons(); // Re-render icons
+        }
+        
+        /**
+         * Renders the admin settings inputs.
+         * @param {object} settings - The admin settings object.
+         */
+        function renderAdminSettings(settings) {
+            const keywordsInput = document.getElementById('admin-keywords');
+            const guidelinesInput = document.getElementById('admin-price-guidelines');
+            const approvedListEl = document.getElementById('approved-keywords-list');
+
+            if (settings.allowedKeywords) {
+                const keywordsString = settings.allowedKeywords.join(', ');
+                keywordsInput.value = keywordsString;
+                approvedListEl.textContent = keywordsString || 'None set.';
+            } else {
+                approvedListEl.textContent = 'None set.';
+            }
+            
+            if (settings.priceGuidelines) {
+                guidelinesInput.value = settings.priceGuidelines;
+            }
+        }
+
+        // --- EVENT HANDLERS ---
+        
+        /**
+         * Handles the search and filtering logic.
+         */
+        function handleSearchAndFilter() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const filterType = document.getElementById('filter-type').value;
+
+            const filteredProducts = allProducts.filter(product => {
+                const matchesType = (filterType === 'all') || (product.type === filterType);
+                
+                const matchesSearch = !searchTerm ||
+                    product.title.toLowerCase().includes(searchTerm) ||
+                    product.description.toLowerCase().includes(searchTerm) ||
+                    product.keywords.some(kw => kw.toLowerCase().includes(searchTerm));
+                
+                return matchesType && matchesSearch;
+            });
+
+            renderProductGrid(filteredProducts);
+        }
+
+        /**
+         * Handles submission of the "List Item" form.
+         * @param {Event} e - The form submit event.
+         */
+        async function handleListingSubmit(e) {
+            e.preventDefault();
+            if (!currentUserId) {
+                showGlobalMessage('You must be logged in to list an item.', true);
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-listing-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Listing...';
+
+            try {
+                const title = document.getElementById('item-title').value;
+                const description = document.getElementById('item-description').value;
+                const imageUrl = document.getElementById('item-image').value || '';
+                const type = document.getElementById('item-type').value;
+                const price = document.getElementById('item-price').value || 0;
+                const keywords = document.getElementById('item-keywords').value
+                    .split(',')
+                    .map(kw => kw.trim().toLowerCase())
+                    .filter(kw => kw.length > 0);
+
+                const newProduct = {
+                    title,
+                    description,
+                    imageUrl,
+                    type,
+                    price: parseFloat(price),
+                    keywords,
+                    listerId: currentUserId,
+                    createdAt: serverTimestamp()
+                };
+
+                await addDoc(productsCollectionRef, newProduct);
+                
+                showGlobalMessage('Item listed successfully!');
+                document.getElementById('list-item-form').reset();
+                navigateTo('home');
+
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                showGlobalMessage('Error listing item. Please try again.', true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'List Item';
+            }
+        }
+        
+        /**
+         * Handles saving the admin settings.
+         */
+        async function handleAdminSettingsSave() {
+            try {
+                const keywords = document.getElementById('admin-keywords').value
+                    .split(',')
+                    .map(kw => kw.trim().toLowerCase())
+                    .filter(kw => kw.length > 0);
+                
+                const guidelines = document.getElementById('admin-price-guidelines').value;
+
+                const newSettings = {
+                    allowedKeywords: keywords,
+                    priceGuidelines: guidelines
+                };
+                
+                await setDoc(adminSettingsDocRef, newSettings, { merge: true });
+                showGlobalMessage('Admin settings saved successfully.');
+                // UI will update automatically via onSnapshot
+            } catch (error) {
+                console.error("Error saving admin settings: ", error);
+                showGlobalMessage('Error saving settings.', true);
+            }
+        }
+
+        /**
+         * Opens the simulated payment modal.
+         */
+        function openPaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            const modalContent = document.getElementById('payment-modal-content');
+            modal.classList.remove('hidden');
+            // Trigger transition
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        /**
+         * Closes the simulated payment modal.
+         */
+        function closePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            const modalContent = document.getElementById('payment-modal-content');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300); // Wait for transition to finish
+        }
+
+        // --- INITIALIZATION ---
+        
+        async function initializeAppAndAuth() {
+            try {
+                if (!firebaseConfig || Object.keys(firebaseConfig).length === 0) {
+                    throw new Error("Firebase config is missing or empty.");
+                }
+
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Define collection refs AFTER db is initialized
+                productsCollectionRef = collection(db, `artifacts/${appId}/public/data/products`);
+                adminSettingsDocRef = doc(db, `artifacts/${appId}/public/data/admin`, 'settings');
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUserId = user.uid;
+                        document.getElementById('user-id-display').textContent = currentUserId.substring(0, 8) + '...';
+                        // Once authenticated, attach data listeners
+                        attachFirestoreListeners();
+                    } else {
+                        currentUserId = null;
+                        document.getElementById('user-id-display').textContent = 'Not Signed In';
+                    }
+                });
+
+                // Sign in
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+            } catch (error) {
+                console.error("Firebase Init Error:", error);
+                showGlobalMessage(`Failed to initialize app: ${error.message}`, true);
+                document.getElementById('loading-spinner').classList.add('hidden');
+                document.getElementById('no-results').innerHTML = `<h3 class="text-xl font-medium text-red-600">App Failed to Load</h3><p>${error.message}</p>`;
+                document.getElementById('no-results').classList.remove('hidden');
+            }
+        }
+        
+        /**
+         * Attaches real-time listeners to Firestore collections.
+         */
+        function attachFirestoreListeners() {
+            // Listen for product changes
+            onSnapshot(productsCollectionRef, (snapshot) => {
+                allProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                // Sort by creation date, newest first
+                allProducts.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                
+                // Re-render home page and admin table
+                handleSearchAndFilter(); 
+                renderAdminTable(allProducts);
+                
+            }, (error) => {
+                console.error("Error listening to products: ", error);
+                showGlobalMessage('Error fetching products.', true);
+            });
+
+            // Listen for admin settings changes
+            onSnapshot(adminSettingsDocRef, (doc) => {
+                if (doc.exists()) {
+                    adminSettings = doc.data();
+                    renderAdminSettings(adminSettings);
+                } else {
+                    console.log("No admin settings document!");
+                }
+            }, (error) => {
+                console.error("Error listening to admin settings: ", error);
+            });
+        }
+        
+        /**
+         * Attaches all top-level event listeners.
+         */
+        function attachEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
+                link.addEventListener('click', (e) => navigateTo(e.currentTarget.dataset.page));
+            });
+
+            // Mobile menu
+            document.getElementById('mobile-menu-button').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            
+            // Search and filter
+            document.getElementById('search-input').addEventListener('input', handleSearchAndFilter);
+            document.getElementById('filter-type').addEventListener('change', handleSearchAndFilter);
+
+            // Forms
+            document.getElementById('list-item-form').addEventListener('submit', handleListingSubmit);
+            document.getElementById('save-admin-settings').addEventListener('click', handleAdminSettingsSave);
+
+            // Payment Modal
+            document.getElementById('close-payment-modal').addEventListener('click', closePaymentModal);
+            document.getElementById('submit-payment-btn').addEventListener('click', () => {
+                showGlobalMessage('Payment simulated successfully!');
+                closePaymentModal();
+            });
+
+            // Listing type change (to hide/show price)
+            document.getElementById('item-type').addEventListener('change', (e) => {
+                const priceGroup = document.getElementById('item-price').parentElement;
+                const priceNote = document.getElementById('price-note');
+                if (e.target.value === 'exchange') {
+                    priceGroup.classList.add('opacity-50');
+                    priceNote.classList.remove('hidden');
+                } else {
+                    priceGroup.classList.remove('opacity-50');
+                    priceNote.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- APP START ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            attachEventListeners();
+            initializeAppAndAuth();
+        });
+
+    </script>
+</body>
+</html>
+
